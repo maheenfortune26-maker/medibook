@@ -4,6 +4,14 @@ import { useAppContext } from '../context/AppContext'
 import { toast } from 'react-toastify'
 import axios from 'axios'
 
+// ✅ Defined OUTSIDE Login so React keeps the same component & input focus across re-renders
+const Field = ({ label, children }) => (
+  <div>
+    <label className="text-sm font-medium text-text-main mb-1 block">{label}</label>
+    {children}
+  </div>
+)
+
 const Login = () => {
   const navigate = useNavigate()
   const { token, setToken, backendUrl, setDoctorToken } = useAppContext()
@@ -17,7 +25,9 @@ const Login = () => {
     fees: '', licenseNumber: '', hospitalAffiliation: '', phone: '', address: ''
   })
 
-  useEffect(() => { if (token) navigate('/') }, [token])
+  useEffect(() => {
+    if (token) navigate('/')
+  }, [token, navigate])
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -41,7 +51,6 @@ const Login = () => {
           toast.error(data.message)
         }
       } else {
-        // Doctor
         if (mode === 'login') {
           const { data } = await axios.post(`${backendUrl}/api/doctor/login`, {
             email: form.email, password: form.password
@@ -81,13 +90,6 @@ const Login = () => {
     'Psychiatrist', 'Ophthalmologist', 'ENT Specialist', 'Urologist'
   ]
 
-  const Field = ({ label, children }) => (
-    <div>
-      <label className="text-sm font-medium text-text-main mb-1 block">{label}</label>
-      {children}
-    </div>
-  )
-
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-white flex items-center justify-center px-4 py-8">
       <div className="w-full max-w-lg">
@@ -107,7 +109,7 @@ const Login = () => {
           {/* Patient / Doctor tabs */}
           <div className="flex gap-1 bg-gray-100 p-1 rounded-xl mb-5">
             {[['patient', '🧑‍⚕️ Patient'], ['doctor', '👨‍⚕️ Doctor']].map(([key, label]) => (
-              <button key={key} onClick={() => { setUserType(key); setMode('login') }}
+              <button type="button" key={key} onClick={() => { setUserType(key); setMode('login') }}
                 className={`flex-1 py-2 rounded-lg text-sm font-medium transition-colors
                   ${userType === key ? 'bg-white shadow text-primary' : 'text-gray-500'}`}>
                 {label}
@@ -118,7 +120,7 @@ const Login = () => {
           {/* Login / Register tabs */}
           <div className="flex gap-1 bg-gray-100 p-1 rounded-xl mb-6">
             {[['login', 'Sign In'], ['register', userType === 'doctor' ? 'Join as Doctor' : 'Create Account']].map(([key, label]) => (
-              <button key={key} onClick={() => setMode(key)}
+              <button type="button" key={key} onClick={() => setMode(key)}
                 className={`flex-1 py-2 rounded-lg text-sm font-medium transition-colors
                   ${mode === key ? 'bg-white shadow text-primary' : 'text-gray-500'}`}>
                 {label}
@@ -150,7 +152,6 @@ const Login = () => {
                 className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30" />
             </Field>
 
-            {/* Doctor extra fields */}
             {userType === 'doctor' && mode === 'register' && (
               <>
                 <Field label="Speciality">
@@ -158,7 +159,7 @@ const Login = () => {
                     onChange={e => setForm({ ...form, speciality: e.target.value })}
                     className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30">
                     <option value="">Select your speciality</option>
-                    {specialities.map(s => <option key={s}>{s}</option>)}
+                    {specialities.map(s => <option key={s} value={s}>{s}</option>)}
                   </select>
                 </Field>
                 <div className="grid grid-cols-2 gap-3">
@@ -231,7 +232,7 @@ const Login = () => {
 
           <p className="text-center text-sm text-gray-500 mt-5">
             {mode === 'login' ? "Don't have an account? " : 'Already have an account? '}
-            <button onClick={() => setMode(mode === 'login' ? 'register' : 'login')}
+            <button type="button" onClick={() => setMode(mode === 'login' ? 'register' : 'login')}
               className="text-primary font-semibold hover:underline">
               {mode === 'login' ? (userType === 'doctor' ? 'Join as Doctor' : 'Sign up free') : 'Sign in'}
             </button>
