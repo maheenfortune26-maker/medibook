@@ -12,7 +12,8 @@ import Contact from './pages/Contact'
 import Appointment from './pages/Appointment'
 import MyAppointments from './pages/MyAppointments'
 import MyProfile from './pages/MyProfile'
-import SymptomChecker from './pages/SymptomChecker'
+import Onboarding from './pages/Onboarding'
+import AIChat from './pages/AIChat'
 
 const App = () => {
   return (
@@ -29,7 +30,8 @@ const App = () => {
           <Route path="/appointment/:docId" element={<Appointment />} />
           <Route path="/my-appointments" element={<MyAppointments />} />
           <Route path="/my-profile" element={<MyProfile />} />
-          <Route path="/symptom-checker" element={<SymptomChecker />} />
+          <Route path="/onboarding" element={<Onboarding />} />
+          <Route path="/ai-chat" element={<AIChat />} />
         </Routes>
       </main>
       <Footer />

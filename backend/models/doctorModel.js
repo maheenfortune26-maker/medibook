@@ -4,7 +4,7 @@ const doctorSchema = new mongoose.Schema({
   name: { type: String, required: true },
   email: { type: String, required: true, unique: true },
   password: { type: String, required: true },
-  image: { type: String, required: true },
+  image: { type: String, default: '' },
   speciality: { type: String, required: true },
   degree: { type: String, required: true },
   experience: { type: String, required: true },
@@ -14,7 +14,16 @@ const doctorSchema = new mongoose.Schema({
   slots_booked: { type: Object, default: {} },
   address: { type: Object, required: true },
   date: { type: Number, required: true },
-  // NEW FEATURE: Availability Calendar
+
+  // Self-registration & approval
+  approvalStatus: { type: String, default: 'pending', enum: ['pending', 'approved', 'rejected'] },
+  selfRegistered: { type: Boolean, default: false },
+  licenseNumber: { type: String, default: '' },
+  hospitalAffiliation: { type: String, default: '' },
+  phone: { type: String, default: '' },
+  rejectionReason: { type: String, default: '' },
+
+  // Schedule & metadata
   customSchedule: {
     type: Object,
     default: {

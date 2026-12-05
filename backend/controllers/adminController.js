@@ -6,8 +6,7 @@ import doctorModel from '../models/doctorModel.js'
 import appointmentModel from '../models/appointmentModel.js'
 import userModel from '../models/userModel.js'
 
-// Helper: upload buffer to cloudinary
-const uploadToCloudinary = (buffer, mimetype) => {
+const uploadToCloudinary = (buffer) => {
   return new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
       { resource_type: 'image' },
@@ -31,12 +30,11 @@ const loginAdmin = async (req, res) => {
       res.json({ success: false, message: 'Invalid credentials' })
     }
   } catch (error) {
-    console.log(error)
     res.json({ success: false, message: error.message })
   }
 }
 
-// Add doctor
+// Add doctor (by admin — auto-approved)
 const addDoctor = async (req, res) => {
   try {
     const { name, email, password, speciality, degree, experience, about, fees, address } = req.body
@@ -48,19 +46,24 @@ const addDoctor = async (req, res) => {
     if (!validator.isEmail(email)) return res.json({ success: false, message: 'Invalid email' })
     if (password.length < 8) return res.json({ success: false, message: 'Password too short' })
 
+    const existing = await doctorModel.findOne({ email })
+    if (existing) return res.json({ success: false, message: 'Email already registered' })
+
     const salt = await bcrypt.genSalt(10)
     const hashedPassword = await bcrypt.hash(password, salt)
 
     let imageUrl = ''
     if (imageFile) {
-      const imageUpload = await uploadToCloudinary(imageFile.buffer, imageFile.mimetype)
+      const imageUpload = await uploadToCloudinary(imageFile.buffer)
       imageUrl = imageUpload.secure_url
     }
 
     const doctorData = {
       name, email, image: imageUrl,
       password: hashedPassword, speciality, degree, experience,
-      about, fees, address: JSON.parse(address), date: Date.now()
+      about, fees, address: JSON.parse(address), date: Date.now(),
+      approvalStatus: 'approved', // admin-added = auto-approved
+      selfRegistered: false
     }
 
     const newDoctor = new doctorModel(doctorData)
@@ -68,18 +71,51 @@ const addDoctor = async (req, res) => {
 
     res.json({ success: true, message: 'Doctor added successfully' })
   } catch (error) {
-    console.log(error)
     res.json({ success: false, message: error.message })
   }
 }
 
-// Get all doctors
+// Get all doctors (all statuses)
 const allDoctors = async (req, res) => {
   try {
     const doctors = await doctorModel.find({}).select('-password')
     res.json({ success: true, doctors })
   } catch (error) {
-    console.log(error)
+    res.json({ success: false, message: error.message })
+  }
+}
+
+// Get pending approval doctors
+const pendingDoctors = async (req, res) => {
+  try {
+    const doctors = await doctorModel.find({ approvalStatus: 'pending' }).select('-password')
+    res.json({ success: true, doctors })
+  } catch (error) {
+    res.json({ success: false, message: error.message })
+  }
+}
+
+// Approve doctor
+const approveDoctor = async (req, res) => {
+  try {
+    const { docId } = req.body
+    await doctorModel.findByIdAndUpdate(docId, { approvalStatus: 'approved', available: true })
+    res.json({ success: true, message: 'Doctor approved' })
+  } catch (error) {
+    res.json({ success: false, message: error.message })
+  }
+}
+
+// Reject doctor
+const rejectDoctor = async (req, res) => {
+  try {
+    const { docId, reason } = req.body
+    await doctorModel.findByIdAndUpdate(docId, {
+      approvalStatus: 'rejected',
+      rejectionReason: reason || 'Application did not meet requirements'
+    })
+    res.json({ success: true, message: 'Doctor rejected' })
+  } catch (error) {
     res.json({ success: false, message: error.message })
   }
 }
@@ -90,7 +126,6 @@ const appointmentsAdmin = async (req, res) => {
     const appointments = await appointmentModel.find({})
     res.json({ success: true, appointments })
   } catch (error) {
-    console.log(error)
     res.json({ success: false, message: error.message })
   }
 }
@@ -110,7 +145,6 @@ const appointmentCancel = async (req, res) => {
 
     res.json({ success: true, message: 'Appointment cancelled' })
   } catch (error) {
-    console.log(error)
     res.json({ success: false, message: error.message })
   }
 }
@@ -118,12 +152,14 @@ const appointmentCancel = async (req, res) => {
 // Admin dashboard
 const adminDashboard = async (req, res) => {
   try {
-    const doctors = await doctorModel.find({})
+    const doctors = await doctorModel.find({ approvalStatus: 'approved' })
+    const pendingCount = await doctorModel.countDocuments({ approvalStatus: 'pending' })
     const users = await userModel.find({})
     const appointments = await appointmentModel.find({})
 
     const dashData = {
       doctors: doctors.length,
+      pendingDoctors: pendingCount,
       appointments: appointments.length,
       patients: users.length,
       latestAppointments: appointments.reverse().slice(0, 5)
@@ -131,7 +167,6 @@ const adminDashboard = async (req, res) => {
 
     res.json({ success: true, dashData })
   } catch (error) {
-    console.log(error)
     res.json({ success: false, message: error.message })
   }
 }
@@ -144,9 +179,12 @@ const changeAvailability = async (req, res) => {
     await doctorModel.findByIdAndUpdate(docId, { available: !docData.available })
     res.json({ success: true, message: 'Availability changed' })
   } catch (error) {
-    console.log(error)
     res.json({ success: false, message: error.message })
   }
 }
 
-export { loginAdmin, addDoctor, allDoctors, appointmentsAdmin, appointmentCancel, adminDashboard, changeAvailability }
+export {
+  loginAdmin, addDoctor, allDoctors, pendingDoctors,
+  approveDoctor, rejectDoctor,
+  appointmentsAdmin, appointmentCancel, adminDashboard, changeAvailability
+}
