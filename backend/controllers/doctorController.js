@@ -18,12 +18,12 @@ const uploadToCloudinary = (buffer) => {
   })
 }
 
-// Get all approved & available doctors (public)
+// Get available public doctors (excludes pending/rejected applications)
 const doctorList = async (req, res) => {
   try {
     const doctors = await doctorModel.find({
       available: true,
-      approvalStatus: 'approved'
+      approvalStatus: { $nin: ['pending', 'rejected'] }
     }).select(['-password', '-email'])
     res.json({ success: true, doctors })
   } catch (error) {
