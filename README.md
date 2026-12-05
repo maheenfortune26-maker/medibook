@@ -1,221 +1,179 @@
-# MediBook — Full Stack Doctor Appointment Booking System
 
-A complete MERN stack application with three portals: **Patient**, **Doctor**, and **Admin**.
+# MediBook
 
----
-
-## Features 
-
-### 1. 🔬 AI Symptom Checker
-Patients describe their symptoms (via quick-select chips or free text) and the system recommends the right specialist using a smart keyword-matching engine. It also shows urgency level (High / Medium / Low) with color-coded alerts, and lists available matching doctors to book immediately.
-
-**Route:** `/symptom-checker`  
-**API:** `POST /api/user/symptom-check`
-
-### 2. 🔔 In-App Notification System
-Real-time notification badge in the navbar showing unread count. Patients receive notifications for:
-- ✅ Appointment confirmation
-- ❌ Appointment cancellation  
-- ⏳ Waitlist slot availability
-- 📅 Any booking updates
-
-**API:** `GET /api/user/notifications` · `POST /api/user/notifications/read`
-
-### 3. 📅 Doctor Availability Calendar + Patient Waitlist
-- **Doctors** set their weekly schedule (day-by-day on/off with start/end times) from their profile panel.
-- **Patients** can join a waitlist for any fully-booked slot. When a cancellation happens, the first person on the waitlist is automatically notified.
-
-**API:** `POST /api/user/waitlist/join` · `GET /api/user/waitlist/status`
+A healthcare appointment booking platform built with the MERN stack. Patients can find doctors, book appointments, and get basic health guidance. Doctors can register and manage their schedule. Admins review doctor applications before they go live.
 
 ---
 
-## 📋 Acceptance Criteria — All Met ✅
+## What's inside
 
-| Requirement | Implementation |
-|---|---|
-| Complex relational data model (4+ collections) | `doctor`, `user`, `appointment`, `waitlist` |
-| Role-based authentication | JWT tokens for admin, doctor, and patient |
-| Clean API contract with proper status codes | RESTful Express API with `success` flags |
-| Frontend and backend fully integrated | React context + Axios + live API calls |
+Three separate apps in one repo:
 
----
-
-## 🗂 Project Structure
-
-```
-medibook/
-├── backend/          # Express + MongoDB API
-│   ├── config/       # DB and Cloudinary connections
-│   ├── controllers/  # Business logic
-│   ├── middleware/   # Auth (JWT) + file upload (Multer)
-│   ├── models/       # Mongoose schemas (4 collections)
-│   └── routes/       # API route definitions
-│
-├── frontend/         # Patient-facing React app (port 5173)
-│   └── src/
-│       ├── components/   # Navbar, Footer, DoctorCard
-│       ├── context/      # AppContext (global state)
-│       └── pages/        # Home, Doctors, Appointment, etc.
-│
-└── admin/            # Admin + Doctor portal (port 5174)
-    └── src/
-        ├── components/   # Sidebar, Navbar
-        ├── context/      # AdminContext, DoctorContext
-        └── pages/        # Dashboards, appointments, profile
-```
+- **Frontend** — patient-facing website
+- **Admin** — internal dashboard for managing doctors and appointments
+- **Backend** — REST API connecting everything
 
 ---
 
-## 🚀 Setup Instructions
+## Features
 
-### Prerequisites
-- Node.js v18+
-- MongoDB Atlas account (free tier works)
-- Cloudinary account (free tier works)
+**For Patients**
+- Create an account and fill out a health profile during onboarding
+- Medical history is saved — blood group, allergies, chronic conditions, medications, emergency contact
+- AI health chat — describe symptoms, get guidance on which specialist to see
+- Voice input on the chat — speak instead of type (works in Chrome)
+- Smart doctor matching — based on symptoms and your health profile
+- Book, view and cancel appointments
 
----
+**For Doctors**
+- Self-registration with license number and hospital details
+- Applications go to admin for review before the account goes live
+- Personal dashboard with earnings, appointments, and patient count
+- Mark appointments as complete or cancel them
+- Toggle availability on/off
 
-### 1. Backend Setup
-
-```bash
-cd backend
-npm install
-cp .env.example .env
-# Fill in your values in .env
-npm run dev
-```
-
-**Required `.env` values:**
-```
-PORT=4000
-MONGODB_URI=mongodb+srv://...
-JWT_SECRET=any_long_random_string
-ADMIN_EMAIL=admin@medibook.com
-ADMIN_PASSWORD=admin123
-CLOUDINARY_NAME=...
-CLOUDINARY_API_KEY=...
-CLOUDINARY_SECRET_KEY=...
-```
+**For Admin**
+- Full dashboard with doctor, patient and appointment counts
+- Review pending doctor applications with approve/reject (with reason)
+- Add doctors directly (auto-approved)
+- Manage all appointments
 
 ---
 
-### 2. Frontend Setup
-
-```bash
-cd frontend
-npm install
-# Create .env file:
-echo "VITE_BACKEND_URL=http://localhost:4000" > .env
-npm run dev
-```
-
-Runs at: **http://localhost:5173**
-
----
-
-### 3. Admin Panel Setup
-
-```bash
-cd admin
-npm install
-echo "VITE_BACKEND_URL=http://localhost:4000" > .env
-npm run dev
-```
-
-Runs at: **http://localhost:5174**
-
-Admin credentials (set in backend .env):
-- Email: `maheenfortune0@gmail.com`
-- Password: `asdf`
-
----
-
-## 🔌 API Reference
-
-### Auth
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/admin/login` | Admin login |
-| POST | `/api/doctor/login` | Doctor login |
-| POST | `/api/user/register` | Patient register |
-| POST | `/api/user/login` | Patient login |
-
-### Doctors (public)
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/doctor/list` | List all available doctors |
-
-### Admin (protected)
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/admin/add-doctor` | Add new doctor |
-| GET | `/api/admin/all-doctors` | Get all doctors |
-| POST | `/api/admin/change-availability` | Toggle availability |
-| GET | `/api/admin/appointments` | All appointments |
-| POST | `/api/admin/cancel-appointment` | Cancel appointment |
-| GET | `/api/admin/dashboard` | Dashboard stats |
-
-### Patient (protected)
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/user/get-profile` | Get profile |
-| POST | `/api/user/update-profile` | Update profile |
-| POST | `/api/user/book-appointment` | Book appointment |
-| GET | `/api/user/appointments` | My appointments |
-| POST | `/api/user/cancel-appointment` | Cancel appointment |
-| POST | `/api/user/symptom-check` | AI symptom check 🆕 |
-| GET | `/api/user/notifications` | Get notifications 🆕 |
-| POST | `/api/user/notifications/read` | Mark all read 🆕 |
-| POST | `/api/user/waitlist/join` | Join waitlist 🆕 |
-| GET | `/api/user/waitlist/status` | Waitlist status 🆕 |
-
-### Doctor (protected)
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/doctor/appointments` | Doctor's appointments |
-| POST | `/api/doctor/complete-appointment` | Mark complete |
-| POST | `/api/doctor/cancel-appointment` | Cancel |
-| GET | `/api/doctor/profile` | Get profile |
-| POST | `/api/doctor/update-profile` | Update (with schedule) |
-| GET | `/api/doctor/dashboard` | Dashboard stats |
-
----
-
-## 🛠 Tech Stack
+## Tech stack
 
 | Layer | Technology |
 |---|---|
-| Frontend | React 18, Vite, Tailwind CSS, React Router v7 |
-| State | React Context API |
-| HTTP | Axios |
+| Frontend | React, Tailwind CSS, React Router, Axios |
 | Backend | Node.js, Express.js |
-| Database | MongoDB Atlas + Mongoose |
-| Auth | JSON Web Tokens (JWT) |
-| File Upload | Multer + Cloudinary |
-| Notifications | Toast (React Toastify) |
-| Payments | Razorpay (backend ready) |
+| Database | MongoDB (Mongoose) |
+| File uploads | Cloudinary |
+| Auth | JWT |
+| Deployment | Vercel |
 
 ---
 
-## 📱 Pages
+## Project structure
 
-**Patient Portal**
-- `/` — Home with hero, stats, specialities, top doctors
-- `/doctors` / `/doctors/:speciality` — Browse & filter doctors
-- `/appointment/:docId` — Book appointment + symptom input + waitlist
-- `/symptom-checker` — AI symptom analysis
-- `/my-appointments` — Manage bookings
-- `/my-profile` — Edit profile
-- `/about` / `/contact` — Info pages
-- `/login` — Auth
+```
+medibook_deploy/
+├── backend/
+│   ├── controllers/
+│   ├── models/
+│   ├── routes/
+│   ├── middleware/
+│   ├── config/
+│   └── server.js
+├── frontend/
+│   └── src/
+│       ├── pages/
+│       ├── components/
+│       └── context/
+└── admin/
+    └── src/
+        └── pages/
+```
 
-**Admin Portal**
-- `/admin/dashboard` — Stats + recent appointments
-- `/admin/appointments` — All appointments table
-- `/admin/add-doctor` — Register new doctor
-- `/admin/doctors-list` — Manage doctors + toggle availability
+---
 
-**Doctor Portal**
-- `/doctor/dashboard` — Earnings, stats, latest appointments
-- `/doctor/appointments` — Full appointment table with symptom notes
-- `/doctor/profile` — Edit profile + weekly availability calendar
+## Getting started locally
+
+**1. Clone or download the project**
+
+**2. Set up backend environment**
+
+Create `backend/.env`:
+```
+PORT=4000
+MONGODB_URI=your_mongodb_connection_string
+JWT_SECRET=any_random_secret_string
+ADMIN_EMAIL=your_admin_email
+ADMIN_PASSWORD=your_admin_password
+CLOUDINARY_NAME=your_cloudinary_name
+CLOUDINARY_API_KEY=your_cloudinary_api_key
+CLOUDINARY_SECRET_KEY=your_cloudinary_secret
+```
+
+**3. Set up frontend environment**
+
+Create `frontend/.env`:
+```
+VITE_BACKEND_URL=http://localhost:4000
+```
+
+Create `admin/.env`:
+```
+VITE_BACKEND_URL=http://localhost:4000
+```
+
+**4. Install and run**
+
+Open three terminals:
+
+```bash
+# Terminal 1
+cd backend && npm install && npm run server
+
+# Terminal 2
+cd frontend && npm install && npm run dev
+
+# Terminal 3
+cd admin && npm install && npm run dev
+```
+
+Frontend runs on `http://localhost:5173`
+Admin runs on `http://localhost:5174`
+Backend runs on `http://localhost:4000`
+
+---
+
+## Deploying to Vercel
+
+Install Vercel CLI:
+```bash
+npm install -g vercel
+vercel login
+```
+
+Deploy each app separately:
+```bash
+cd backend && vercel --prod
+cd frontend && vercel --prod
+cd admin && vercel --prod
+```
+
+After deploying backend, update `VITE_BACKEND_URL` in both frontend and admin Vercel environment variables to point to your live backend URL, then redeploy frontend and admin.
+
+---
+
+## Doctor approval flow
+
+1. Doctor fills registration form with license number, speciality, fees and hospital
+2. Account is created with status `pending`
+3. Doctor cannot log in until approved
+4. Admin reviews the application in the Pending Doctors section
+5. Admin approves or rejects with a reason
+6. On approval, doctor can log in and start accepting appointments
+
+---
+
+## Notes
+
+- Voice input on AI chat works in Chrome and Edge only — Firefox doesn't support Web Speech API
+- Cloudinary is used for all image uploads — profile photos and doctor images
+- The AI chat works without any paid API — responses are rule-based, covering 15+ common conditions
+- All doctor registrations from the self-signup form start as pending regardless
+
+---
+
+## Common issues
+
+**`vercel` not found** — run `npm install -g vercel` first
+
+**MongoDB connection error** — check your `MONGODB_URI` in `.env`, make sure your IP is whitelisted in MongoDB Atlas
+
+**Images not uploading** — check your three Cloudinary environment variables are correct
+
+**Doctor can't log in** — check admin panel, the account may still be pending approval
+
+---
